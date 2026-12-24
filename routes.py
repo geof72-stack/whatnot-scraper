@@ -22,9 +22,16 @@ def json_response(data, status=200):
 
 
 def query_dict():
-    """The query as unicode strings (bottle 0.12's .get() hands back latin-1
-    decoded bytes, so a UTF-8 "Pokémon" would arrive as "PokÃ©mon")."""
-    return {key: request.query.getunicode(key) for key in request.query.keys()}
+    """Return supported query values as unicode strings.
+
+    Ignore analytics/tracking parameters added by browsers or link wrappers
+    (for example utm_source), since they are not scraper filters.
+    """
+    return {
+        key: request.query.getunicode(key)
+        for key in request.query.keys()
+        if not key.lower().startswith("utm_")
+    }
 
 
 def call(label, schema, fn):
