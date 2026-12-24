@@ -8,11 +8,30 @@ param per input: `seller` takes a username or a whatnot.com profile link,
 `category` a slug, numeric id or category link. Unknown params are a 400."""
 import json
 
-from bottle import request, response, route
+from bottle import hook, request, response, route
 
 from schema_fields import load_query
 from scraper_errors import BadRequest, NotFound
 from whatnot import categories, listings, livestreams, schemas, search, sellers
+
+
+# Allow the CotePop GitHub Pages frontend to call this API from the browser.
+COTEPOP_ORIGIN = "https://geof72-stack.github.io"
+
+
+@hook("after_request")
+def add_cors_headers():
+    response.set_header("Access-Control-Allow-Origin", COTEPOP_ORIGIN)
+    response.set_header("Access-Control-Allow-Methods", "GET, OPTIONS")
+    response.set_header("Access-Control-Allow-Headers", "Accept, Content-Type")
+    response.set_header("Vary", "Origin")
+
+
+@route("/", method="OPTIONS")
+@route("/<path:path>", method="OPTIONS")
+def cors_preflight(path=""):
+    response.status = 204
+    return ""
 
 
 def json_response(data, status=200):
